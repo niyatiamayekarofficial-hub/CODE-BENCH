@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Semantic theme tokens mapped to runtime CSS variables so switching data-theme updates everything */
+  --color-bg: var(--theme-bg);
+  --color-card: var(--theme-card);
+  --color-panel: var(--theme-panel);
+  --color-sage: var(--theme-sage);
+  --color-ink: var(--theme-ink);
+  --color-ink-dim: var(--theme-ink-dim);
+  --color-ink-faint: var(--theme-ink-faint);
+  --color-ink-hover: var(--theme-ink-hover);
+  --color-ink-inv: var(--theme-ink-inv);
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-ink: var(--theme-accent-ink);
+  --color-border-soft: var(--theme-border-soft);
+  --color-border-heavy: var(--theme-border-heavy);
+  --color-err-bg: var(--theme-err-bg);
+  --color-err-ink: var(--theme-err-ink);
+  --color-ok: var(--theme-ok);
+  --color-ok-hover: var(--theme-ok-hover);
+  --color-ok-ink: var(--theme-ok-ink);
+  --color-ok-text: var(--theme-ok-text);
+  --color-warn-bg: var(--theme-warn-bg);
+  --color-warn-ink: var(--theme-warn-ink);
+  --color-notebook-black: var(--theme-notebook-black);
+  --color-notebook-patch: var(--theme-notebook-patch);
+}
+
+/* Variation 6 — Archival Sage & Burgundy (Light Print) */
+:root,
+[data-theme="v6"] {
+  color-scheme: light;
+  --theme-bg: #E8EDE4;
+  --theme-card: #F2F5EF;
+  --theme-panel: #D9E3D2;
+  --theme-sage: #A4B89F;
+  --theme-ink: #1B241A;
+  --theme-ink-dim: #455243;
+  --theme-ink-faint: #5D6D5A;
+  --theme-ink-hover: #2F3B2D;
+  --theme-ink-inv: #FFFFFF;
+  --theme-accent: #6C1E2B;
+  --theme-accent-hover: #541620;
+  --theme-accent-ink: #FFFFFF;
+  --theme-border-soft: #B2C2AD;
+  --theme-border-heavy: #1B241A;
+  --theme-shadow: #1B241A;
+  --theme-err-bg: #F6ECEE;
+  --theme-err-ink: #4B141D;
+  --theme-ok: #26472B;
+  --theme-ok-hover: #1B351F;
+  --theme-ok-ink: #FFFFFF;
+  --theme-ok-text: #26472B;
+  --theme-warn-bg: #EFE9D8;
+  --theme-warn-ink: #3A2E14;
+  --theme-notebook-black: #161A16;
+  --theme-notebook-patch: #C86D36;
+
+  --syn-kw: #6C1E2B;
+  --syn-fn: #2E5238;
+  --syn-str: #8C471E;
+  --syn-num: #4A356B;
+  --syn-cmt: #647462;
+  --syn-op: #455243;
+}
+
+/* Variation 7 — Obsidian Notebook & Terracotta Brass (Dark Print) */
+[data-theme="v7"] {
+  color-scheme: dark;
+  --theme-bg: #141814;
+  --theme-card: #1C221C;
+  --theme-panel: #242C24;
+  --theme-sage: #2D382D;
+  --theme-ink: #EDEAE0;
+  --theme-ink-dim: #B7BFB1;
+  --theme-ink-faint: #8C9787;
+  --theme-ink-hover: #D6D1C2;
+  --theme-ink-inv: #141814;
+  --theme-accent: #C86D36;
+  --theme-accent-hover: #B05B28;
+  --theme-accent-ink: #141814;
+  --theme-border-soft: #3B473B;
+  --theme-border-heavy: #C7C3B6;
+  --theme-shadow: #090B09;
+  --theme-err-bg: #361C1C;
+  --theme-err-ink: #F5C3BD;
+  --theme-ok: #3B7345;
+  --theme-ok-hover: #2E5B36;
+  --theme-ok-ink: #FFFFFF;
+  --theme-ok-text: #86C79A;
+  --theme-warn-bg: #2E2718;
+  --theme-warn-ink: #F0D99E;
+  --theme-notebook-black: #0D100D;
+  --theme-notebook-patch: #C86D36;
+
+  --syn-kw: #F0945E;
+  --syn-fn: #86C79A;
+  --syn-str: #E6C27A;
+  --syn-num: #C3A6F2;
+  --syn-cmt: #7E8F7B;
+  --syn-op: #B7BFB1;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--theme-bg);
+    color: var(--theme-ink);
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Hard-edge archival print shadows */
+.shadow-print-sm {
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+}
+
+.shadow-print {
+  box-shadow: 4px 4px 0 var(--theme-shadow);
+}
+
+/* Notebook logo mark with vertical terracotta strip */
+.notebook-logo {
+  width: 28px;
+  height: 34px;
+  background: var(--theme-notebook-black);
+  border: 1px solid var(--theme-border-heavy);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 var(--theme-shadow);
+  flex-shrink: 0;
+}
+
+.notebook-logo::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: var(--theme-notebook-patch);
+  border-left: 1px solid var(--theme-border-heavy);
+}
+
+/* Syntax highlighting harmonized per active theme */
+.sql-kw {
+  color: var(--syn-kw);
+  font-weight: 700;
+}
+.sql-fn {
+  color: var(--syn-fn);
+  font-weight: 600;
+}
+.sql-str {
+  color: var(--syn-str);
+}
+.sql-num {
+  color: var(--syn-num);
+}
+.sql-cmt {
+  color: var(--syn-cmt);
+  font-style: italic;
+}
+.sql-op {
+  color: var(--syn-op);
+}

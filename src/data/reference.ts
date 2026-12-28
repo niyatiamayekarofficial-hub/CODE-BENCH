@@ -1,0 +1,172 @@
+export interface ReferenceItem {
+  id: string;
+  category: 'Core Clauses' | 'Filtering' | 'Aggregates' | 'Joins' | 'Advanced' | 'Modifying Data';
+  title: string;
+  syntax: string;
+  description: string;
+  example: string;
+}
+
+export const REFERENCE_CATEGORIES: ReferenceItem['category'][] = [
+  'Core Clauses',
+  'Filtering',
+  'Aggregates',
+  'Joins',
+  'Advanced',
+  'Modifying Data',
+];
+
+export const SQL_REFERENCE: ReferenceItem[] = [
+  {
+    id: 'select-from',
+    category: 'Core Clauses',
+    title: 'SELECT & FROM',
+    syntax: 'SELECT col1, col2 FROM table_name;',
+    description: 'Fetch specific columns from a table. Use * to include every column.',
+    example: 'SELECT title, price FROM books;',
+  },
+  {
+    id: 'alias-as',
+    category: 'Core Clauses',
+    title: 'AS (Alias)',
+    syntax: 'SELECT price AS unit_price FROM books;',
+    description: 'Rename columns or tables temporarily inside a query for cleaner output.',
+    example: 'SELECT title, pages AS page_count FROM books LIMIT 5;',
+  },
+  {
+    id: 'distinct',
+    category: 'Core Clauses',
+    title: 'DISTINCT',
+    syntax: 'SELECT DISTINCT column FROM table_name;',
+    description: 'Remove duplicate rows from the result set.',
+    example: 'SELECT DISTINCT country FROM authors ORDER BY country;',
+  },
+  {
+    id: 'order-limit',
+    category: 'Core Clauses',
+    title: 'ORDER BY & LIMIT',
+    syntax: 'SELECT ... ORDER BY col DESC LIMIT 5;',
+    description: 'Sort rows ascending (ASC) or descending (DESC), then keep only the top N rows.',
+    example: 'SELECT title, price FROM books ORDER BY price DESC LIMIT 3;',
+  },
+  {
+    id: 'where-and-or',
+    category: 'Filtering',
+    title: 'WHERE, AND, OR',
+    syntax: "WHERE col = 'value' AND num > 10",
+    description: 'Keep only rows satisfying logical comparisons. Always quote text with single quotes.',
+    example: "SELECT title, genre, price FROM books WHERE genre = 'Sci-Fi' AND price < 17;",
+  },
+  {
+    id: 'in-between',
+    category: 'Filtering',
+    title: 'IN & BETWEEN',
+    syntax: "WHERE col IN ('A', 'B') AND num BETWEEN 10 AND 20",
+    description: 'Shorthand for matching a list of values or an inclusive numeric/date range.',
+    example: "SELECT title, published_year FROM books WHERE published_year BETWEEN 1990 AND 2015;",
+  },
+  {
+    id: 'like',
+    category: 'Filtering',
+    title: 'LIKE (Pattern Match)',
+    syntax: "WHERE title LIKE '%of%'",
+    description: 'Use % to match any sequence of characters and _ to match one character.',
+    example: "SELECT title FROM books WHERE title LIKE '%of%';",
+  },
+  {
+    id: 'is-null',
+    category: 'Filtering',
+    title: 'IS NULL / IS NOT NULL',
+    syntax: 'WHERE col IS NULL',
+    description: 'Check for missing values. Never use = NULL, which always evaluates to unknown.',
+    example: 'SELECT c.name FROM customers c LEFT JOIN orders o ON c.id = o.customer_id WHERE o.id IS NULL;',
+  },
+  {
+    id: 'count-sum-avg',
+    category: 'Aggregates',
+    title: 'COUNT, SUM, AVG, MIN, MAX',
+    syntax: 'SELECT COUNT(*), ROUND(AVG(price), 2) FROM books;',
+    description: 'Collapse rows into summary metrics. COUNT(col) skips NULL values; COUNT(*) counts every row.',
+    example: 'SELECT COUNT(*) AS books, MIN(price) AS min_p, MAX(price) AS max_p, ROUND(AVG(price), 2) AS avg_p FROM books;',
+  },
+  {
+    id: 'group-by',
+    category: 'Aggregates',
+    title: 'GROUP BY',
+    syntax: 'SELECT genre, COUNT(*) FROM books GROUP BY genre;',
+    description: 'Partition rows into buckets that share a value, then run aggregates per bucket.',
+    example: 'SELECT genre, COUNT(*) AS titles, ROUND(AVG(price), 2) AS avg_price FROM books GROUP BY genre;',
+  },
+  {
+    id: 'having',
+    category: 'Aggregates',
+    title: 'HAVING',
+    syntax: 'GROUP BY col HAVING COUNT(*) > 2',
+    description: 'Filter finished groups after aggregation. Use WHERE before grouping, HAVING after.',
+    example: 'SELECT genre, COUNT(*) AS titles FROM books GROUP BY genre HAVING COUNT(*) > 2;',
+  },
+  {
+    id: 'inner-join',
+    category: 'Joins',
+    title: 'INNER JOIN',
+    syntax: 'FROM a INNER JOIN b ON a.fk = b.pk',
+    description: 'Combine rows from two tables keeping only records with a matching key in both.',
+    example: 'SELECT b.title, a.name AS author, a.country FROM books b INNER JOIN authors a ON b.author_id = a.id;',
+  },
+  {
+    id: 'left-join',
+    category: 'Joins',
+    title: 'LEFT JOIN',
+    syntax: 'FROM a LEFT JOIN b ON a.id = b.a_id',
+    description: 'Keep every row from the left table and attach NULLs when no matching row exists on the right.',
+    example: 'SELECT c.name, COUNT(o.id) AS orders FROM customers c LEFT JOIN orders o ON c.id = o.customer_id GROUP BY c.id, c.name;',
+  },
+  {
+    id: 'subquery',
+    category: 'Advanced',
+    title: 'Subquery',
+    syntax: 'WHERE price > (SELECT AVG(price) FROM books)',
+    description: 'Embed one query inside another to compute thresholds or filtered sets dynamically.',
+    example: 'SELECT title, price FROM books WHERE price > (SELECT AVG(price) FROM books) ORDER BY price DESC;',
+  },
+  {
+    id: 'case-when',
+    category: 'Advanced',
+    title: 'CASE WHEN',
+    syntax: "CASE WHEN x < 15 THEN 'Low' ELSE 'High' END",
+    description: 'Add conditional if/else logic inside SELECT or ORDER BY expressions.',
+    example: "SELECT title, pages, CASE WHEN pages < 250 THEN 'Short' WHEN pages < 400 THEN 'Medium' ELSE 'Long' END AS length_tier FROM books;",
+  },
+  {
+    id: 'cte-with',
+    category: 'Advanced',
+    title: 'WITH (CTE)',
+    syntax: 'WITH name AS (SELECT ...) SELECT * FROM name;',
+    description: 'Name a temporary result set at the top of your query so complex steps read top to bottom.',
+    example: "WITH completed AS (\n  SELECT customer_id, book_id, quantity\n  FROM orders\n  WHERE status = 'completed'\n)\nSELECT c.name, SUM(co.quantity) AS books_bought\nFROM completed co\nJOIN customers c ON co.customer_id = c.id\nGROUP BY c.id, c.name;",
+  },
+  {
+    id: 'create-table',
+    category: 'Modifying Data',
+    title: 'CREATE TABLE',
+    syntax: 'CREATE TABLE notes (id INTEGER PRIMARY KEY, body TEXT);',
+    description: 'Define a new table with column names, data types, and constraints.',
+    example: 'CREATE TABLE wishlist (id INTEGER PRIMARY KEY, title TEXT NOT NULL, priority INTEGER DEFAULT 1);',
+  },
+  {
+    id: 'insert-into',
+    category: 'Modifying Data',
+    title: 'INSERT INTO',
+    syntax: "INSERT INTO table (col1, col2) VALUES ('a', 1);",
+    description: 'Add one or more new rows into a table.',
+    example: "INSERT INTO authors (id, name, country, birth_year) VALUES (9, 'Elena Ferrante', 'Italy', 1943);",
+  },
+  {
+    id: 'update-delete',
+    category: 'Modifying Data',
+    title: 'UPDATE & DELETE',
+    syntax: 'UPDATE table SET col = val WHERE id = 1;',
+    description: 'Modify or remove specific rows. Always include WHERE so you do not affect the whole table.',
+    example: 'UPDATE books SET in_stock = 1 WHERE id = 4;',
+  },
+];

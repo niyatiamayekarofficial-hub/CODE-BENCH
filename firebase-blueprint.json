@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Private cross-device learning progress, active track, theme preference, and sandbox drafts for a single signed-in learner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning learner. Immutable.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeTrack": {
+          "type": "string",
+          "description": "Currently selected curriculum track.",
+          "enum": ["sql", "nosql", "python", "javascript", "nodejs"]
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred visual theme variant.",
+          "enum": ["v6", "v7"]
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list of completed lesson IDs across all tracks (max 100 entries)."
+        },
+        "lastLessonByTrack": {
+          "type": "object",
+          "description": "Map of TrackId to the last opened lesson ID (max 64 chars each)."
+        },
+        "sandboxDrafts": {
+          "type": "object",
+          "description": "Map of TrackId to saved sandbox editor code (max 10000 chars each)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set once on creation. Immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "activeTrack",
+        "theme",
+        "completedLessonIds",
+        "lastLessonByTrack",
+        "sandboxDrafts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Single private progress document per authenticated user. No PII is stored here; list queries are denied."
+    }
+  }
+}

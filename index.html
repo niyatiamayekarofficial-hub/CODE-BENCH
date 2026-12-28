@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="v6">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CODE BENCH — Learn SQL, NoSQL, Python, JavaScript &amp; Node.js</title>
+    <meta name="description" content="Standalone interactive workbook to learn SQL, NoSQL, Python, JavaScript, and Node.js directly in your browser." />
+    <meta property="og:title" content="CODE BENCH — Learn SQL, NoSQL, Python, JavaScript &amp; Node.js" />
+    <meta property="og:description" content="Standalone interactive workbook to learn SQL, NoSQL, Python, JavaScript, and Node.js directly in your browser." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var raw = localStorage.getItem('querybench_progress_v2');
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && (p.theme === 'v6' || p.theme === 'v7')) {
+            document.documentElement.setAttribute('data-theme', p.theme);
+          }
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="bg-bg text-ink antialiased selection:bg-accent selection:text-accent-ink">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,148 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrackId(val) {
+      return val is string && val in ['sql', 'nosql', 'python', 'javascript', 'nodejs'];
+    }
+
+    function isValidThemeId(val) {
+      return val is string && val in ['v6', 'v7'];
+    }
+
+    function isValidLessonIdStr(val) {
+      return val is string && val.size() >= 1 && val.size() <= 64 && val.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDraftStr(val) {
+      return val is string && val.size() <= 10000;
+    }
+
+    function isValidTrackLessonMap(m) {
+      return m is map
+        && m.keys().hasAll(['sql', 'nosql', 'python', 'javascript', 'nodejs'])
+        && m.keys().hasOnly(['sql', 'nosql', 'python', 'javascript', 'nodejs'])
+        && isValidLessonIdStr(m.sql)
+        && isValidLessonIdStr(m.nosql)
+        && isValidLessonIdStr(m.python)
+        && isValidLessonIdStr(m.javascript)
+        && isValidLessonIdStr(m.nodejs);
+    }
+
+    function isValidSandboxDraftsMap(m) {
+      return m is map
+        && m.keys().hasAll(['sql', 'nosql', 'python', 'javascript', 'nodejs'])
+        && m.keys().hasOnly(['sql', 'nosql', 'python', 'javascript', 'nodejs'])
+        && isValidDraftStr(m.sql)
+        && isValidDraftStr(m.nosql)
+        && isValidDraftStr(m.python)
+        && isValidDraftStr(m.javascript)
+        && isValidDraftStr(m.nodejs);
+    }
+
+    function isValidCompletedLessons(listVal) {
+      return listVal is list
+        && listVal.size() <= 100
+        && (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 64));
+    }
+
+    // Master validation blueprint for UserProgress (safe on both create and update — no existing()/diff())
+    function isValidUserProgress(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'activeTrack',
+          'theme',
+          'completedLessonIds',
+          'lastLessonByTrack',
+          'sandboxDrafts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'activeTrack',
+          'theme',
+          'completedLessonIds',
+          'lastLessonByTrack',
+          'sandboxDrafts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidTrackId(data.activeTrack)
+        && isValidThemeId(data.theme)
+        && isValidCompletedLessons(data.completedLessonIds)
+        && isValidTrackLessonMap(data.lastLessonByTrack)
+        && isValidSandboxDraftsMap(data.sandboxDrafts)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private per-user learning progress (no PII stored; no list access)
+    match /userProgress/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProgress(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeTrack',
+          'theme',
+          'completedLessonIds',
+          'lastLessonByTrack',
+          'sandboxDrafts',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+    }
+  }
+}

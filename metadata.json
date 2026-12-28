@@ -1,0 +1,6 @@
+{
+  "name": "QueryBench",
+  "description": "Interactive SQL workbook and live in-browser database sandbox to learn SQL from scratch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
